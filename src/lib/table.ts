@@ -1,7 +1,3 @@
-/**
- * Reads cargo lists pasted from Excel / Google Sheets (tab-separated) or
- * uploaded as CSV, with Turkish or English headers, and writes them back.
- */
 import { ITEM_COLORS, newItemId } from './presets';
 import type { CargoItem, ItemKind } from './types';
 
@@ -12,16 +8,16 @@ type Field = 'name' | 'length' | 'width' | 'height' | 'weight' | 'quantity' | 's
 const ORDER: Field[] = ['name', 'length', 'width', 'height', 'weight', 'quantity', 'stackable', 'rotatable', 'stop'];
 
 const SYNONYMS: Record<Field, string[]> = {
-  name: ['ad', 'adı', 'ürün', 'urun', 'yük', 'yuk', 'açıklama', 'name', 'item', 'description', 'product'],
-  length: ['uzunluk', 'boy', 'en uzun', 'length', 'l'],
-  width: ['genişlik', 'genislik', 'en', 'width', 'w'],
-  height: ['yükseklik', 'yukseklik', 'height', 'h'],
-  weight: ['ağırlık', 'agirlik', 'kg', 'weight', 'brüt', 'brut', 'gross'],
-  quantity: ['adet', 'miktar', 'qty', 'quantity', 'count', 'pcs'],
-  stackable: ['istif', 'istiflenebilir', 'üstüne konur', 'stackable', 'stack'],
-  rotatable: ['döndür', 'dondur', 'döndürülebilir', 'rotatable', 'rotate'],
-  stop: ['durak', 'teslimat', 'sıra', 'sira', 'stop', 'drop', 'delivery'],
-  kind: ['tür', 'tur', 'tip', 'kind', 'type'],
+  name: ['نام', 'کالا', 'محموله', 'شرح', 'ad', 'adı', 'ürün', 'urun', 'yük', 'yuk', 'açıklama', 'name', 'item', 'description', 'product'],
+  length: ['طول', 'uzunluk', 'boy', 'en uzun', 'length', 'l'],
+  width: ['عرض', 'genişlik', 'genislik', 'en', 'width', 'w'],
+  height: ['ارتفاع', 'yükseklik', 'yukseklik', 'height', 'h'],
+  weight: ['وزن', 'ağırlık', 'agirlik', 'kg', 'weight', 'brüt', 'brut', 'gross'],
+  quantity: ['تعداد', 'مقدار', 'adet', 'miktar', 'qty', 'quantity', 'count', 'pcs'],
+  stackable: ['روی‌هم‌چینی', 'چیدمان روی هم', 'istif', 'istiflenebilir', 'üstüne konur', 'stackable', 'stack'],
+  rotatable: ['چرخش', 'döndür', 'dondur', 'döndürülebilir', 'rotatable', 'rotate'],
+  stop: ['نوبت', 'ایستگاه', 'تخلیه', 'durak', 'teslimat', 'sıra', 'sira', 'stop', 'drop', 'delivery'],
+  kind: ['نوع', 'tür', 'tur', 'tip', 'kind', 'type'],
 };
 
 const norm = (s: string) => s.trim().toLocaleLowerCase('tr').replace(/\s*\(.*?\)\s*/g, '').replace(/\s+/g, ' ');
@@ -38,9 +34,8 @@ function fieldFor(header: string): Field | null {
   return null;
 }
 
-/** Accepts "1200", "1.200", "1,2", "1 200", "1.200,5", "1,200.5". */
 export function parseNumber(raw: string, dotIsDecimal = false): number | null {
-  let s = raw.trim().replace(/\s| /g, '');
+  let s = raw.trim().replace(/\s| /g, '');
   if (!s) return null;
   const lastComma = s.lastIndexOf(',');
   const lastDot = s.lastIndexOf('.');
@@ -49,7 +44,6 @@ export function parseNumber(raw: string, dotIsDecimal = false): number | null {
   } else if (lastComma > -1) {
     s = /,\d{3}$/.test(s) && !/^0,/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   } else if (!dotIsDecimal && lastDot > -1 && /\.\d{3}$/.test(s) && !/^0\./.test(s)) {
-    // "1.200" in Turkish Excel is twelve hundred.
     s = s.replace(/\./g, '');
   }
   const n = Number(s);
@@ -60,17 +54,17 @@ function parseBool(raw: string | undefined, fallback: boolean): boolean {
   if (raw === undefined) return fallback;
   const v = norm(raw);
   if (!v) return fallback;
-  if (['evet', 'e', 'yes', 'y', 'true', '1', 'x', '✓', 'var'].includes(v)) return true;
-  if (['hayır', 'hayir', 'h', 'no', 'n', 'false', '0', '-', 'yok'].includes(v)) return false;
+  if (['بله', 'آری', 'evet', 'e', 'yes', 'y', 'true', '1', 'x', '✓', 'var'].includes(v)) return true;
+  if (['خیر', 'نه', 'hayır', 'hayir', 'h', 'no', 'n', 'false', '0', '-', 'yok'].includes(v)) return false;
   return fallback;
 }
 
 function inferKind(name: string, l: number, w: number, h: number, given?: string): ItemKind {
   const g = given ? norm(given) : '';
-  if (g.startsWith('palet') || g.startsWith('pallet')) return 'pallet';
-  if (g.startsWith('uzun') || g.startsWith('long')) return 'long';
-  if (g.startsWith('koli') || g.startsWith('box') || g.startsWith('kutu')) return 'box';
-  if (/palet|pallet/i.test(name)) return 'pallet';
+  if (g.startsWith('پالت') || g.startsWith('palet') || g.startsWith('pallet')) return 'pallet';
+  if (g.startsWith('طویل') || g.startsWith('uzun') || g.startsWith('long')) return 'long';
+  if (g.startsWith('کارتن') || g.startsWith('koli') || g.startsWith('box') || g.startsWith('kutu')) return 'box';
+  if (/پالت|palet|pallet/i.test(name)) return 'pallet';
   return Math.max(l, w) >= 3 * Math.max(Math.min(l, w), h) && Math.max(l, w) >= 1800 ? 'long' : 'box';
 }
 
@@ -126,7 +120,6 @@ export function parseTable(text: string, unit: LengthUnit, colorOffset = 0): Par
       const idx = columns.indexOf(f);
       return idx === -1 ? undefined : row[idx];
     };
-    // In metres "1.200" means 1.2 m, not twelve hundred.
     const dotIsDecimal = unit === 'm';
     const l = parseNumber(get('length') ?? '', dotIsDecimal);
     const w = parseNumber(get('width') ?? '', dotIsDecimal);
@@ -158,17 +151,19 @@ export function parseTable(text: string, unit: LengthUnit, colorOffset = 0): Par
   return { items, skipped };
 }
 
-export function tableHeaders(lang: 'tr' | 'en'): string[] {
+export function tableHeaders(lang: 'fa' | 'tr' | 'en'): string[] {
+  if (lang === 'fa') {
+    return ['نام کالا', 'طول (mm)', 'عرض (mm)', 'ارتفاع (mm)', 'وزن (kg)', 'تعداد', 'روی‌هم‌چینی', 'چرخش ۹۰ درجه', 'نوبت تخلیه'];
+  }
   return lang === 'tr'
     ? ['Ad', 'Uzunluk (mm)', 'Genişlik (mm)', 'Yükseklik (mm)', 'Ağırlık (kg)', 'Adet', 'İstiflenebilir', 'Döndürülebilir', 'Durak']
     : ['Name', 'Length (mm)', 'Width (mm)', 'Height (mm)', 'Weight (kg)', 'Qty', 'Stackable', 'Rotatable', 'Stop'];
 }
 
-/** CSV with BOM; `;` and Turkish booleans for Turkish Excel. Formula injection is neutralised. */
-export function toCsv(items: CargoItem[], lang: 'tr' | 'en'): string {
+export function toCsv(items: CargoItem[], lang: 'fa' | 'tr' | 'en'): string {
   const sep = lang === 'tr' ? ';' : ',';
-  const yes = lang === 'tr' ? 'Evet' : 'Yes';
-  const no = lang === 'tr' ? 'Hayır' : 'No';
+  const yes = lang === 'fa' ? 'بله' : lang === 'tr' ? 'Evet' : 'Yes';
+  const no = lang === 'fa' ? 'خیر' : lang === 'tr' ? 'Hayır' : 'No';
   const cell = (v: string | number) => {
     let s = String(v);
     if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
@@ -177,5 +172,5 @@ export function toCsv(items: CargoItem[], lang: 'tr' | 'en'): string {
   const rows = items.map((i) =>
     [i.name, i.length, i.width, i.height, i.weight, i.quantity, i.stackable ? yes : no, i.rotatable ? yes : no, i.stop].map(cell).join(sep),
   );
-  return `﻿${[tableHeaders(lang).map(cell).join(sep), ...rows].join('\r\n')}\r\n`;
+  return `\uFEFF${[tableHeaders(lang).map(cell).join(sep), ...rows].join('\r\n')}\r\n`;
 }

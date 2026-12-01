@@ -17,10 +17,9 @@ import type { CargoItem, PlanOptions, Vehicle } from './lib/types';
 
 type Theme = 'system' | 'light' | 'dark';
 
-// three.js is most of the bundle; the sidebar and plan work before it arrives.
 const Viewer3D = lazy(() => import('./components/Viewer3D').then((m) => ({ default: m.Viewer3D })));
 
-const isLang = (v: unknown): v is Lang => v === 'tr' || v === 'en';
+const isLang = (v: unknown): v is Lang => v === 'fa' || v === 'tr' || v === 'en';
 const isTheme = (v: unknown): v is Theme => v === 'system' || v === 'light' || v === 'dark';
 const isString = (v: unknown): v is string => typeof v === 'string';
 const isVehicle = (v: unknown): v is Vehicle =>
@@ -29,7 +28,6 @@ const isItems = (v: unknown): v is CargoItem[] =>
   Array.isArray(v) && v.every((i) => i && typeof i === 'object' && typeof i.id === 'string' && typeof i.length === 'number' && typeof i.quantity === 'number');
 const isOptions = (v: unknown): v is PlanOptions => !!v && typeof v === 'object' && typeof (v as PlanOptions).respectStops === 'boolean' && typeof (v as PlanOptions).minSupport === 'number';
 
-/** A shared link wins over local storage; it is read once and removed from the address bar. */
 function readSharedLink() {
   const match = /^#p=([\w-]+)$/.exec(location.hash);
   if (!match) return null;
@@ -45,7 +43,7 @@ if (shared) {
     localStorage.setItem('yp.options', JSON.stringify(shared.options));
     localStorage.setItem('yp.title', JSON.stringify(shared.title));
   } catch {
-    /* storage unavailable: the state below still uses the shared plan */
+    /* ignore */
   }
 }
 
@@ -76,8 +74,6 @@ export default function App() {
     setStep(result?.placements.length ?? 0);
   }, [result]);
 
-  // Playback is started by the user, so it runs even with "reduce motion" on
-  // (Windows "Show animations: off" sets that); it only adds boxes, nothing slides.
   useEffect(() => {
     if (!playing) return;
     const delay = Math.max(25, Math.min(220, 6000 / Math.max(1, total)));
@@ -100,6 +96,7 @@ export default function App() {
   const resolvedTheme = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
     document.title = `${t.appName}: ${t.tagline}`;
     if (theme === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme;
@@ -132,7 +129,7 @@ export default function App() {
     }
   };
 
-  const fileSlug = (title || t.appName).toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç]+/gi, '-').replace(/^-|-$/g, '') || 'yuk-plani';
+  const fileSlug = (title || t.appName).toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç]+/gi, '-').replace(/^-|-$/g, '') || 'farsbar-load-plan';
 
   return (
     <div className="app">
@@ -152,9 +149,9 @@ export default function App() {
             {t.share}
           </button>
           <div className="seg" role="group" aria-label={t.language}>
-            {(['tr', 'en'] as const).map((l) => (
+            {(['fa', 'en', 'tr'] as const).map((l) => (
               <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)} lang={l}>
-                {l.toUpperCase()}
+                {l === 'fa' ? 'فا' : l.toUpperCase()}
               </button>
             ))}
           </div>
@@ -305,7 +302,7 @@ export default function App() {
           {result && <Summary vehicle={vehicle} result={result} items={items} t={t} lang={lang} />}
           <footer className="site-foot">
             <span>{t.footer}</span>
-            <a href="https://github.com/harunnkcnn/yuk-plani">GitHub</a>
+            <a href="https://farsbar24.ir">فارس‌بار ۲۴</a>
           </footer>
         </main>
       </div>

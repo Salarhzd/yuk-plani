@@ -1,6 +1,6 @@
 import type { ItemKind, UnplacedReason } from './lib/types';
 
-export type Lang = 'tr' | 'en';
+export type Lang = 'fa' | 'tr' | 'en';
 
 const tr = {
   appName: 'Yük Planı',
@@ -143,11 +143,146 @@ const tr = {
 
 export type Dict = typeof tr;
 
+const fa: Dict = {
+  appName: 'چیدمان بار سه‌بعدی',
+  tagline: 'برنامه‌ریز سه‌بعدی بارگیری تریلی، کامیون و کانتینر — فارس‌بار ۲۴',
+  planTitle: 'عنوان بارگیری',
+  planTitlePlaceholder: 'مثلاً: مسیر شیراز – تهران',
+  vehicle: 'ناوگان / کانتینر',
+  presets: {
+    tir: 'تریلی چادری / ترانزیت (۱۳.۶ متر)',
+    tirMega: 'تریلی مگا (۱۳.۶ متر، ارتفاع داخلی ۳ متر)',
+    truck: 'کامیون جفت / تک (اتاق ۸ متر)',
+    van: 'ون باری / وانت مسقف',
+    c20: 'کانتینر ۲۰ فوت استاندارد',
+    c40: 'کانتینر ۴۰ فوت استاندارد',
+    c40hc: 'کانتینر ۴۰ فوت های‌کیوب (HC)',
+    custom: 'ابعاد دلخواه',
+  },
+  presetNote: 'ابعاد درج‌شده، اندازه‌ی داخلی متداول است؛ در صورت نیاز مطابق اتاق خودرو اصلاح کنید.',
+  length: 'طول',
+  width: 'عرض',
+  height: 'ارتفاع',
+  payload: 'ظرفیت مجاز بار (تناژ)',
+  kingpin: 'فاصله‌ی کینگ‌پین (از جلو)',
+  axle: 'مرکز محورهای عقب (از جلو)',
+  advanced: 'ابعاد محاسبه‌ی بار محورها',
+  mm: 'mm',
+  kg: 'kg',
+  cargo: 'اقلام محموله',
+  addPallet: 'یوروپالت',
+  addIndustrial: 'پالت صنعتی',
+  addBox: 'کارتن',
+  addLong: 'بار طویل / شاخه‌ای',
+  addFrom: 'افزودن قلم',
+  importPaste: 'ورود از اکسل',
+  exportCsv: 'دانلود لیست (CSV)',
+  clearCargo: 'پاک‌کردن لیست',
+  loadSample: 'بارگذاری نمونه‌ی آماده',
+  emptyCargo: 'هنوز باری اضافه نشده است. از بالا پالت یا کارتن اضافه کنید یا لیست را از اکسل جای‌گذاری کنید.',
+  itemName: 'نام کالا',
+  qty: 'تعداد',
+  unitWeight: 'وزن هر عدد',
+  stop: 'نوبت تخلیه',
+  stackable: 'قابلیت روی‌هم‌چینی',
+  rotatable: 'چرخش ۹۰ درجه مجاز',
+  remove: (name) => `حذف ردیف ${name}`,
+  kindLabel: { pallet: 'پالت', box: 'کارتن', long: 'بار طویل' },
+  placedOf: (placed, total) => `${placed} از ${total} چیده شد`,
+  options: 'قوانین چیدمان',
+  respectStops: 'چیدمان بر اساس نوبت تخلیه',
+  respectStopsHelp: 'بار نوبت اول نزدیک‌ترین جایگاه به درِ عقب را می‌گیرد تا هنگام تخلیه، بار دیگری جلوی آن را نگیرد.',
+  minSupport: 'حداقل سطح اتکای لازم برای روی‌هم‌چینی',
+  views: { iso: 'سه‌بعدی', top: 'از بالا', side: 'از بغل', rear: 'از عقب' },
+  viewLabel: 'نمای دید',
+  colorBy: 'رنگ‌بندی',
+  lookLabel: 'نمایش',
+  lookReal: 'واقع‌گرایانه',
+  lookSchematic: 'شماتیک',
+  colorItem: 'بر اساس کالا',
+  colorStop: 'بر اساس نوبت تخلیه',
+  step: 'مرحله‌ی بارگیری',
+  stepOf: (n, total) => `${n} / ${total}`,
+  play: 'پخش مراحل بارگیری',
+  pause: 'توقف',
+  planning: 'در حال محاسبه…',
+  ruler: 'طول اتاق بار',
+  ldm: 'متر بارگیری (LDM)',
+  ldmHelp: 'متر بارگیری: طول اشغال‌شده از اتاق بار (با فرض عرض استاندارد ۲.۴ متر).',
+  front: 'جلو (کابین)',
+  door: 'درِ عقب',
+  cog: 'مرکز ثقل بار',
+  kingpinShort: 'کینگ‌پین',
+  axleShort: 'محور عقب',
+  stats: {
+    units: 'چیده‌شده',
+    volume: 'اشغال حجم',
+    weight: 'وزن کل',
+    balance: 'تعادل بار',
+  },
+  balanceText: { ok: 'متعادل', watch: 'نیاز به بررسی', bad: 'نامتعادل' },
+  lateral: (mm, side) => `انحراف عرضی ${mm} میلی‌متر ${side}`,
+  left: 'به چپ',
+  right: 'به راست',
+  center: 'در مرکز',
+  cogFromFront: (m, pct) => `مرکز ثقل در ${m} متری از جلو (${pct}٪)`,
+  axleSplit: (kp, ax) => `توزیع تقریبی بار: ${kp} کیلوگرم روی کینگ‌پین، ${ax} کیلوگرم روی محورهای عقب`,
+  negativeKingpin: 'بار بیش از حد پشت محورهای عقب متمرکز شده است؛ اقلام سنگین‌تر را به سمت جلو منتقل کنید.',
+  estimateNote: 'اعداد تعادل و محورها صرفاً برآورد وزن بار هستند و شامل وزن خود ناوگان و سقف قانونی باسکول نمی‌شوند.',
+  unplacedTitle: (n) => `${n} قلم جا نگرفت`,
+  reasons: {
+    tooLarge: 'بزرگ‌تر از ابعاد اتاق بار',
+    overweight: 'بیش از ظرفیت مجاز تناژ',
+    noSpace: 'کمبود فضای خالی',
+    invalid: 'ابعاد یا تعداد نامعتبر',
+  },
+  allLoaded: 'تمام اقلام با موفقیت چیده شدند.',
+  print: 'چاپ / خروجی PDF',
+  share: 'کپی لینک اشتراک',
+  copied: 'لینک کپی شد',
+  shareFailed: 'کپی خودکار انجام نشد؛ لینک را از نوار آدرس کپی کنید.',
+  sharedLoaded: 'طرح اشتراکی باز شد.',
+  newPlan: 'طرح جدید',
+  language: 'زبان',
+  theme: 'پوسته',
+  themes: { system: 'سیستم', light: 'روشن', dark: 'تیره' },
+  privacy: 'طرح‌ها فقط در مرورگر شما ذخیره می‌شوند و به هیچ سروری ارسال نمی‌گردند.',
+  footer: 'متن‌باز (MIT) · فارسی‌سازی شده برای فارس‌بار ۲۴',
+  hover: (name, stop) => `${name} · نوبت تخلیه ${stop}`,
+  position: (x, y, z) => `${x} متر از جلو، ${y} متر از چپ، ارتفاع ${z} متر`,
+  import: {
+    title: 'ورود لیست بار از اکسل',
+    help: 'سلول‌ها را در اکسل یا گوگل‌شیت کپی و اینجا جای‌گذاری کنید. اگر ردیف عنوان داشته باشد ستون‌ها خودکار تشخیص داده می‌شوند؛ در غیر این صورت ترتیب ستون‌ها:',
+    unit: 'واحد طول',
+    file: 'یا انتخاب فایل CSV',
+    preview: (n) => `${n} ردیف خوانده می‌شود`,
+    skipped: (rows) => `ردیف‌های بدون ابعاد معتبر نادیده گرفته می‌شوند: ${rows}`,
+    append: 'افزودن به لیست',
+    replace: 'جایگزینی کل لیست',
+    cancel: 'انصراف',
+    template: 'دانلود فایل نمونه‌ی CSV',
+  },
+  printPlan: {
+    title: 'برگه‌ی برنامه‌ی بارگیری',
+    date: 'تاریخ',
+    vehicle: 'ناوگان',
+    topView: 'نمای از بالا (درِ عقب سمت راست)',
+    sideView: 'نمای از بغل',
+    sequence: 'ترتیب بارگیری',
+    order: 'ردیف',
+    item: 'کالا',
+    position: 'موقعیت',
+    unloadOrder: 'ترتیب تخلیه: ابتدا نوبت ۱ (نزدیک‌ترین بار به درِ عقب).',
+    signature: 'امضای مسئول بارگیری / راننده',
+    generated: 'تهیه‌شده با برنامه‌ریز بارگیری فارس‌بار ۲۴',
+  },
+};
+
 const en: Dict = {
   appName: 'Yük Planı',
   tagline: '3D load planner for trucks, trailers and containers',
   planTitle: 'Plan name',
-  planTitlePlaceholder: 'e.g. Bursa – Ankara run',
+  planTitlePlaceholder: 'e.g. Shiraz – Tehran run',
   vehicle: 'Vehicle',
   presets: {
     tir: 'Curtainsider trailer (13.6 m)',
@@ -273,14 +408,14 @@ const en: Dict = {
   },
 };
 
-export const dictionaries: Record<Lang, Dict> = { tr, en };
+export const dictionaries: Record<Lang, Dict> = { fa, tr, en };
 
 export function detectLang(): Lang {
-  return typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('tr') ? 'tr' : 'en';
+  return 'fa';
 }
 
 export function formatters(lang: Lang) {
-  const locale = lang === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = lang === 'fa' ? 'fa-IR' : lang === 'tr' ? 'tr-TR' : 'en-US';
   const int = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const dec1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const dec2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
